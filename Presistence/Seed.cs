@@ -11,68 +11,84 @@ namespace Persistence
         {
             if (!userManager.Users.Any() && !context.Activities.Any())
             {
-                var users = new List<AppUser>
+                var bob = new AppUser
                 {
-                    new AppUser
-                    {
-                        DisplayName = "Bob",
-                        UserName = "bob",
-                        Email = "bob@test.com",
-                        Photos = [
-                            new Photo() {
-                                IsMain = true,
-                                CreatedAt = DateTime.UtcNow,
-                                Id = "rhfv8dph3pplrfoe74xa",
-                                Url = "https://res.cloudinary.com/dzlpql6fe/image/upload/v1771603191/rhfv8dph3pplrfoe74xa.png"
-                            },
-                            new Photo() {
-                                IsMain = false,
-                                CreatedAt = DateTime.UtcNow,
-                                Id = "bmxjbqv92owallpcym27",
-                                Url = "https://res.cloudinary.com/dzlpql6fe/image/upload/v1771602432/bmxjbqv92owallpcym27.png"
-                            }
-                        ]
-                    },
-                    new AppUser
-                    {
-                        DisplayName = "Jane",
-                        UserName = "jane",
-                        Email = "jane@test.com",
-                        Photos = [
-                            new Photo() {
-                                IsMain = true,
-                                CreatedAt = DateTime.UtcNow,
-                                Id = "gsci9ziphmcm85vdghgd",
-                                Url = "https://res.cloudinary.com/dzlpql6fe/image/upload/v1771603387/gsci9ziphmcm85vdghgd.png"
-                            }
-                        ]
-                    },
-                    new AppUser
-                    {
-                        DisplayName = "Tom",
-                        UserName = "tom",
-                        Email = "tom@test.com",
-                        Photos = [
-                            new Photo() {
-                                IsMain = true,
-                                CreatedAt = DateTime.UtcNow,
-                                Id = "nxzqbtnj7d63rh6kgtmm",
-                                Url = "https://res.cloudinary.com/dzlpql6fe/image/upload/v1771603324/nxzqbtnj7d63rh6kgtmm.png"
-                            },
-                            new Photo() {
-                                IsMain = false,
-                                CreatedAt = DateTime.UtcNow,
-                                Id = "voirh57eond0evswh1xm",
-                                Url = "https://res.cloudinary.com/dzlpql6fe/image/upload/v1771603293/voirh57eond0evswh1xm.png"
-                            }
-                        ]
-                    },
+                    DisplayName = "Bob",
+                    UserName = "bob",
+                    Email = "bob@test.com",
+                    Photos = [
+                        new Photo() {
+                            IsMain = true,
+                            CreatedAt = DateTime.UtcNow,
+                            Id = "rhfv8dph3pplrfoe74xa",
+                            Url = "https://res.cloudinary.com/dzlpql6fe/image/upload/v1771603191/rhfv8dph3pplrfoe74xa.png"
+                        },
+                        new Photo() {
+                            IsMain = false,
+                            CreatedAt = DateTime.UtcNow,
+                            Id = "bmxjbqv92owallpcym27",
+                            Url = "https://res.cloudinary.com/dzlpql6fe/image/upload/v1771602432/bmxjbqv92owallpcym27.png"
+                        }
+                    ]
                 };
 
-                foreach (var user in users)
+                var jane = new AppUser
                 {
-                    await userManager.CreateAsync(user, "Pa$$w0rd");
-                }
+                    DisplayName = "Jane",
+                    UserName = "jane",
+                    Email = "jane@test.com",
+                    Photos = [
+                        new Photo() {
+                            IsMain = true,
+                            CreatedAt = DateTime.UtcNow,
+                            Id = "gsci9ziphmcm85vdghgd",
+                            Url = "https://res.cloudinary.com/dzlpql6fe/image/upload/v1771603387/gsci9ziphmcm85vdghgd.png"
+                        }
+                    ]
+                };
+
+                var tom = new AppUser
+                {
+                    DisplayName = "Tom",
+                    UserName = "tom",
+                    Email = "tom@test.com",
+                    Photos = [
+                        new Photo() {
+                            IsMain = true,
+                            CreatedAt = DateTime.UtcNow,
+                            Id = "nxzqbtnj7d63rh6kgtmm",
+                            Url = "https://res.cloudinary.com/dzlpql6fe/image/upload/v1771603324/nxzqbtnj7d63rh6kgtmm.png"
+                        },
+                        new Photo() {
+                            IsMain = false,
+                            CreatedAt = DateTime.UtcNow,
+                            Id = "voirh57eond0evswh1xm",
+                            Url = "https://res.cloudinary.com/dzlpql6fe/image/upload/v1771603293/voirh57eond0evswh1xm.png"
+                        }
+                    ]
+                };
+
+                await userManager.CreateAsync(bob, "Pa$$w0rd");
+                await userManager.CreateAsync(tom, "Pa$$w0rd");
+                await userManager.CreateAsync(jane, "Pa$$w0rd");
+
+                bob.Followings = [
+                  new() {
+                    ObserverId = bob.Id,
+                    TargetId = tom.Id
+                  },
+                  new() {
+                    ObserverId = bob.Id,
+                    TargetId = jane.Id
+                  }
+                ];
+
+                tom.Followings = [
+                  new() {
+                    ObserverId = tom.Id,
+                    TargetId = jane.Id
+                  }
+                ];
 
                 var activities = new List<Activity>
                 {
@@ -88,7 +104,7 @@ namespace Persistence
                         {
                             new ActivityAttendee
                             {
-                                AppUser = users[0],
+                                AppUser = bob,
                                 IsHost = true
                             }
                         }
@@ -105,12 +121,12 @@ namespace Persistence
                         {
                             new ActivityAttendee
                             {
-                                AppUser = users[0],
+                                AppUser = bob,
                                 IsHost = true
                             },
                             new ActivityAttendee
                             {
-                                AppUser = users[1],
+                                AppUser = tom,
                                 IsHost = false
                             },
                         }
@@ -127,12 +143,12 @@ namespace Persistence
                         {
                             new ActivityAttendee
                             {
-                                AppUser = users[2],
+                                AppUser = jane,
                                 IsHost = true
                             },
                             new ActivityAttendee
                             {
-                                AppUser = users[1],
+                                AppUser = tom,
                                 IsHost = false
                             },
                         }
@@ -149,12 +165,12 @@ namespace Persistence
                         {
                             new ActivityAttendee
                             {
-                                AppUser = users[0],
+                                AppUser = bob,
                                 IsHost = true
                             },
                             new ActivityAttendee
                             {
-                                AppUser = users[2],
+                                AppUser = jane,
                                 IsHost = false
                             },
                         }
@@ -171,12 +187,12 @@ namespace Persistence
                         {
                             new ActivityAttendee
                             {
-                                AppUser = users[1],
+                                AppUser = tom,
                                 IsHost = true                            
                             },
                             new ActivityAttendee
                             {
-                                AppUser = users[0],
+                                AppUser = bob,
                                 IsHost = false                            
                             },
                         }
@@ -193,7 +209,7 @@ namespace Persistence
                         {
                             new ActivityAttendee
                             {
-                                AppUser = users[1],
+                                AppUser = tom,
                                 IsHost = true                            
                             }
                         }
@@ -210,12 +226,12 @@ namespace Persistence
                         {
                             new ActivityAttendee
                             {
-                                AppUser = users[0],
+                                AppUser = bob,
                                 IsHost = true                            
                             },
                             new ActivityAttendee
                             {
-                                AppUser = users[1],
+                                AppUser = tom,
                                 IsHost = false                            
                             },
                         }
@@ -232,12 +248,12 @@ namespace Persistence
                         {
                             new ActivityAttendee
                             {
-                                AppUser = users[2],
+                                AppUser = jane,
                                 IsHost = true                            
                             },
                             new ActivityAttendee
                             {
-                                AppUser = users[1],
+                                AppUser = tom,
                                 IsHost = false                            
                             },
                         }
@@ -254,12 +270,12 @@ namespace Persistence
                         {
                             new ActivityAttendee
                             {
-                                AppUser = users[0],
+                                AppUser = bob,
                                 IsHost = true                            
                             },
                             new ActivityAttendee
                             {
-                                AppUser = users[2],
+                                AppUser = jane,
                                 IsHost = false                            
                             },
                         }
@@ -276,12 +292,12 @@ namespace Persistence
                         {
                             new ActivityAttendee
                             {
-                                AppUser = users[2],
+                                AppUser = jane,
                                 IsHost = true                            
                             },
                             new ActivityAttendee
                             {
-                                AppUser = users[1],
+                                AppUser = tom,
                                 IsHost = false                            
                             },
                         }
